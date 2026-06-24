@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, FlatList, StyleSheet, Text, View } from "react-native";
+import { Alert, FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 
 import Title from "../components/ui/Title";
@@ -25,6 +25,7 @@ function GameScreen({ userNumber, onGameOver }) {
     const initialGuess = generateRandomBetween(1, 100, userNumber)
     const [currentGuess, setCurrentGuess] = useState(initialGuess);
     const [guessRounds, setGuessRounds] = useState([initialGuess]);
+    const { width, height } = useWindowDimensions();
 
     useEffect(() => {
         if (currentGuess === userNumber) {
@@ -52,8 +53,7 @@ function GameScreen({ userNumber, onGameOver }) {
         setGuessRounds(prev => [newRndNumber, ...prev]);
     }
 
-    return <View style={styles.screen}>
-        <Title>Oppenent's Guess</Title>
+    let content = (<>
         <NumberContainer>{currentGuess}</NumberContainer>
         <Card>
             <InstructionText style={styles.instructionText}>Higher or Lower?</InstructionText>
@@ -65,10 +65,29 @@ function GameScreen({ userNumber, onGameOver }) {
                     <PrimaryButton onPress={nextGuessHandler.bind(this, 'greater')}><Ionicons name="md-add" size={24} color="white" /></PrimaryButton>
                 </View>
             </View>
-        </Card>
+        </Card></>);
+
+    if (width > 500) {
+        content =
+            <>
+                <View style={styles.buttonsContainerWide}>
+                    <View style={styles.buttonContainer}>
+                        <PrimaryButton onPress={nextGuessHandler.bind(this, 'lower')}><Ionicons name="md-remove" size={24} color="white" /></PrimaryButton>
+                    </View>
+                    <NumberContainer>{currentGuess}</NumberContainer>
+                    <View style={styles.buttonContainer}>
+                        <PrimaryButton onPress={nextGuessHandler.bind(this, 'greater')}><Ionicons name="md-add" size={24} color="white" /></PrimaryButton>
+                    </View>
+                </View>
+            </>
+    }
+
+    return <View style={styles.screen}>
+        <Title>Oppenent's Guess</Title>
+        {content}
         <View>
             {/* {guessRounds.map(guessRound => <Text key={guessRound}>{guessRound}</Text>)} */}
-            <FlatList data={guessRounds} renderItem={(itemData) => <Text>{itemData.item}</Text>} keyExtractor={(item) => item}/>
+            <FlatList data={guessRounds} renderItem={(itemData) => <Text>{itemData.item}</Text>} keyExtractor={(item) => item} />
         </View>
     </View>
 }
@@ -85,6 +104,10 @@ const styles = StyleSheet.create({
     },
     buttonsContainer: {
         flexDirection: 'row'
+    },
+    buttonsContainerWide: {
+        flexDirection: 'row',
+        alignItems: 'center'
     },
     buttonContainer: {
         flex: 1
